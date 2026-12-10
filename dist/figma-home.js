@@ -116,28 +116,6 @@ function paintRoomDetails(t,reduced){
 if(roomArtwork.complete&&roomArtwork.naturalWidth)prepareRoomDetails();else roomArtwork.addEventListener('load',prepareRoomDetails,{once:true});
 
 const roomMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-function paintRoomKitSky(t,reduced,period){
- if(period!=='morning'&&period!=='night')return;
- hc.save();
- hc.clip(new Path2D('M682 300 L728 323 L728 361 L682 339 Z M735 327 L779 350 L779 388 L735 365 Z'));
- if(period==='morning'){
-  const drift=reduced?0:Math.floor(t/290)%52;
-  hc.fillStyle='rgba(249,255,249,.77)';
-  for(let i=-1;i<3;i++){
-   const x=680+drift+i*52;
-   hc.fillRect(x,328,17,3);
-   hc.fillRect(x+4,325,9,3);
-  }
- }else{
-  hc.fillStyle='#d9edff';
-  for(const [x,y,size,cycle,phase] of windowStars){
-   hc.globalAlpha=reduced?.65:.26+.59*Math.pow((1+Math.sin(t*Math.PI*2/cycle+phase))/2,2);
-   hc.fillRect(x,y,size,size);
-  }
- }
- hc.restore();
-}
-
 function paintCoffeeSteam(time, reduced, period) {
  if (period !== 'morning' && period !== 'noon') return;
 
@@ -177,13 +155,11 @@ function animateRoom(t){
  // Pixel scenery needs only 30 fps; static reduced-motion scenes redraw on changes.
  if(lastRoomPeriod===room.dataset.light&&lastRoomGlass===glassMask&&lastRoomReduced===reduced&&(reduced||t-lastRoomFrame<1000/30))return;
  lastRoomFrame=t;lastRoomPeriod=room.dataset.light;lastRoomGlass=glassMask;lastRoomReduced=reduced;
- hc.clearRect(0,0,1024,1024);const usesRoomKit=room.classList.contains("has-room-kit");
- if(!usesRoomKit){paintRoomDetails(t,reduced);windowLight(room.dataset.light)}
- if(!usesRoomKit&&room.dataset.light!=='night')daylightWindow(room.dataset.light,t,reduced);
- if(usesRoomKit)paintRoomKitSky(t,reduced,room.dataset.light);
+ hc.clearRect(0,0,1024,1024);paintRoomDetails(t,reduced);windowLight(room.dataset.light);
+ if(room.dataset.light!=='night')daylightWindow(room.dataset.light,t,reduced);
  paintCoffeeSteam(t, reduced, room.dataset.light);
  if(room.dataset.light==='night'){
-  if(!usesRoomKit)nightWindow(t,reduced);hc.save();hc.globalAlpha=reduced?1:.96+Math.sin(t*.0009)*.04;hc.drawImage(monitorRays,0,0);hc.restore();hc.save();hc.globalAlpha=reduced?.72:tvBrightness(t);hc.drawImage(televisionRays,0,0);hc.restore();
+  nightWindow(t,reduced);hc.save();hc.globalAlpha=reduced?1:.96+Math.sin(t*.0009)*.04;hc.drawImage(monitorRays,0,0);hc.restore();hc.save();hc.globalAlpha=reduced?.72:tvBrightness(t);hc.drawImage(televisionRays,0,0);hc.restore();
   // The monitor glass remains luminous; the TV glow lands in front of its screen.
   polygon([[326,370],[449,310],[449,399],[326,453]],'rgba(121,194,242,.37)');
   glow(472,498,94,47,'rgba(105,187,247,.15)');
@@ -192,5 +168,5 @@ function animateRoom(t){
   glow(278,482,115,75,'rgba(255,176,75,.40)');glow(280,473,27,28,'rgba(255,219,135,.85)');
   glow(632,782,115,100,'rgba(255,193,92,.76)');glow(632,782,30,30,'rgba(255,230,167,.95)');glow(568,354,55,90,'rgba(247,153,53,.20)');
  }
- if(!reduced){for(const y of (usesRoomKit?[332,357,381]:[330,355,382])){hc.save();hc.translate(570,y);hc.scale(.65,1);hc.rotate(t*.0025);hc.fillStyle='#d7964e66';for(let i=0;i<6;i++){hc.rotate(Math.PI/3);hc.fillRect(2,-1,6,2)}hc.restore()}}
+ if(!reduced){for(const y of [330,355,382]){hc.save();hc.translate(570,y);hc.scale(.65,1);hc.rotate(t*.0025);hc.fillStyle='#d7964e66';for(let i=0;i<6;i++){hc.rotate(Math.PI/3);hc.fillRect(2,-1,6,2)}hc.restore()}}
 }requestAnimationFrame(animateRoom);
