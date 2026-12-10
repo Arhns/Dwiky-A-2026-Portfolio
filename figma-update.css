@@ -43,3 +43,6 @@ body{background:white;color:var(--pixel-ink);overflow-x:hidden}main{max-width:no
 @media(hover:hover){#backRoom:hover{transform:translate(-2px,-2px);background:var(--pixel-mint);box-shadow:5px 5px 0 var(--pixel-ink)}}
 #backRoom:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pixel-ink);background:var(--pixel-yellow)}
 @media(prefers-reduced-motion:reduce){#backRoom{transition:none}#backRoom:hover,#backRoom:active{transform:none}}
+.room-kit { position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; image-rendering:pixelated; display:none }
+.has-room-kit > img, .has-room-kit .shade { opacity:0 }
+.has-room-kit .room-kit { display:block }
